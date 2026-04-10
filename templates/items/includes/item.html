@@ -1,0 +1,10 @@
+<article>
+    <h2>{{ item.name }}</h2>
+    <p>Цена: {{ item.price }} руб.</p>
+    <p>Описание: {{ item.description }}</p>
+    <p>Производитель: {{ item.manufacture }}</p>
+    <p>Еще товары из категории <a href="{% url 'items:items_by_category' item.category_id %}">{{ item.category.name }}</a></p>
+    <p>{% for tag in item.tags.all %}<font color="#{{ tag.color }}">{{ tag.name }}</font>  {% endfor %} </p>
+    <p><a href="">Связаться с продавцом {{ item.creator.first_name }}</a></p>
+    <p><a href="">Добавить в корзину</a></p>
+</article>

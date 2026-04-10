@@ -1,0 +1,11 @@
+{% extends 'items/extends/base.html' %}
+
+{% block title %}{{ item.title }}{% endblock %}
+{% block header %}{{ item.title }}{% endblock %}
+
+{% block content %}
+    <div class="container">
+        {% include 'items/includes/item.html' %}
+        <a href="{% url 'items:index' %}">На главную</a>
+    </div>
+{% endblock %}

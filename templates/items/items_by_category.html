@@ -1,0 +1,13 @@
+{% extends 'items/extends/base.html' %}
+
+{% block title %}Товары категории {{ category.name }}{% endblock %}
+{% block header %}Товары категории {{ category.name }}{% endblock %}
+
+{% block content %}
+    <div class="container">
+        {% for item in items %}
+            {% include 'items/includes/item.html' %}
+            <a href="{% url 'items:item_detail' item.id %}">Подробнее</a>
+        {% endfor %}
+    </div>
+{% endblock %}

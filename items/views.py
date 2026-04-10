@@ -1,39 +1,48 @@
-from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
+from django.views.generic import CreateView
 
-from items.db import DATABASE
+from .models import Item, Category
 
 
 def index(request):
-    items = DATABASE.get('items', [])
-    return render(request, 'index.html', {'items': items})
+    items = Item.objects.all()
+
+    return render(request, 'items/index.html', {'items': items})
 
 
 def item_detail(request, item_id):
-    items = DATABASE.get('items', [])
-    item = None
-    for target_item in items:
-        if target_item['id'] == item_id:
-            item = target_item
-            break
+    item = get_object_or_404(Item, id=item_id)
 
-    if item is None:
-        raise Http404('Item not found')
-
-    return render(request, 'item_detail.html', {'item': item})
+    return render(request, 'items/item_detail.html', {'item': item})
 
 
 def items_by_category(request, category_id):
-    categories = DATABASE.get('categories', [])
-    category = None
-    for target_category in categories:
-        if target_category['id'] == category_id:
-            category = target_category
-            break
+    category = get_object_or_404(Category, id=category_id)
 
-    if categories is None:
-        raise Http404('Category not found')
+    items = category.items.all()
 
-    items = [item for item in DATABASE.get('items', []) if item.get('category_id') == category_id]
+    return render(request, 'items/items_by_category.html', {'items': items, 'category': category})
 
-    return render(request, 'items_by_category.html', {'items': items, 'category': category})
+
+class ItemCreateView(CreateView):
+    model = Item
+    fields = (
+        'name',
+        'description',
+        'price',
+        'tags',
+        'category',
+        'details',
+        'manufacture',
+    )
+
+    def get_success_url(self):
+        return reverse('items:index')
+
+    def form_valid(self, form):
+        item = form.save(commit=False)
+        item.creator = self.request.user
+        item.save()
+
+        return super().form_valid(form)
